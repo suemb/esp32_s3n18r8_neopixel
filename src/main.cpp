@@ -7,15 +7,17 @@
 
 
 /* Refer Table 2-9. Peripheral Pin Assignment in esp32-s3 datasheet*/
-#define BOARD_PIN_9   4 /* SDA=GPIO4 */
-#define BOARD_PIN_10  5 /* SCL=GPIO5 */
-
+#define I2C_SDA                     9     /* I2C Master SDA */
+#define I2C_SCL                     10    /* I2C Master SCL */
+#define I2C_SPEED_STNDRD_100000     100000
+#define I2C_SPEED_FAST_400000       400000
 
 
 void serial_init(){
   Serial.begin(115200);
-  delay(1500);
+  delay(3000);
   Serial.println("Serial operational...");
+  delay(1000);
 }
 
 Adafruit_NeoPixel pixels(NUMPIXELS, LED_PIN, NEO_GRB + NEO_KHZ800);
@@ -29,8 +31,9 @@ void neo_init(){
 Adafruit_VL53L0X lox = Adafruit_VL53L0X();
 void tof_init(){  
   Serial.println("Adafruit VL53L0X test");
-  // Optional: Remap I2C to custom pins (e.g., SDA=GPIO4, SCL=GPIO5)
-  Wire.setPins(BOARD_PIN_9, BOARD_PIN_10);
+
+  /* Currently the default PINS from esp32s3/pins_arduino.h always gets used. Cannot override them, since TwoWire is already start by this point.*/
+  //Wire.begin(0x29, I2C_SDA, I2C_SCL, I2C_SPEED_FAST_400000);
 
   if (!lox.begin()) {
     Serial.println(F("Failed to boot VL53L0X"));
@@ -42,9 +45,7 @@ void tof_init(){
 void setup() {
   serial_init();
   neo_init();
-
- // @TODO(mosa) Fix i2c error.
- //tof_init();
+  tof_init();
 }
 
 uint32_t Wheel(byte pos) {
@@ -88,7 +89,7 @@ void heartbeatprint_task(){
 
 void loop() {
   heartbeatprint_task();
-  neo_task();
-  //tof_task();
-  delay(100);
+  //neo_task();
+  tof_task();
+  delay(2000);
 }
